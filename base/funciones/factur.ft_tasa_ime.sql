@@ -1,8 +1,7 @@
-CREATE OR REPLACE FUNCTION "factur"."ft_tasa_ime" (	
-				p_administrador integer, p_id_usuario integer, p_tabla character varying, p_transaccion character varying)
-RETURNS character varying AS
-$BODY$
-
+CREATE OR REPLACE FUNCTION factur.ft_tasa_ime(p_administrador integer, p_id_usuario integer, p_tabla character varying, p_transaccion character varying)
+ RETURNS character varying
+ LANGUAGE plpgsql
+AS $function$
 /**************************************************************************
  SISTEMA:		Sistema de Lecturacion y Facturacion
  FUNCION: 		factur.ft_tasa_ime
@@ -148,7 +147,5 @@ EXCEPTION
 		raise exception '%',v_resp;
 				        
 END;
-$BODY$
-LANGUAGE 'plpgsql' VOLATILE
-COST 100;
-ALTER FUNCTION "factur"."ft_tasa_ime"(integer, integer, character varying, character varying) OWNER TO postgres;
+$function$
+

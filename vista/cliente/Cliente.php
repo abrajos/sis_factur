@@ -395,7 +395,7 @@ Phx.vista.Cliente=Ext.extend(Phx.gridInterfaz,{
 				allowBlank: false,
 				anchor: '80%',
 				gwidth: 100,
-				maxLength:4
+				maxLength:10
 			},
 				type:'NumberField',
 				filters:{pfiltro:'client.telefono',type:'numeric'},

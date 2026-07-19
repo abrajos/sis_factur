@@ -1,7 +1,7 @@
-CREATE OR REPLACE FUNCTION "factur"."ft_tarifa_index_sel"(	
-				p_administrador integer, p_id_usuario integer, p_tabla character varying, p_transaccion character varying)
-RETURNS character varying AS
-$BODY$
+CREATE OR REPLACE FUNCTION factur.ft_tarifa_index_sel(p_administrador integer, p_id_usuario integer, p_tabla character varying, p_transaccion character varying)
+ RETURNS character varying
+ LANGUAGE plpgsql
+AS $function$
 /**************************************************************************
  SISTEMA:		Sistema de Lecturacion y Facturacion
  FUNCION: 		factur.ft_tarifa_index_sel
@@ -54,8 +54,13 @@ BEGIN
 						tarind.fecha_mod,
 						tarind.id_usuario_mod,
 						usu1.cuenta as usr_reg,
-						usu2.cuenta as usr_mod	
+						usu2.cuenta as usr_mod,
+                        catego.desc_categoria,
+                        tarifa.desc_tarifa	
 						from factur.ttarifa_index tarind
+                        inner join factur.tfactor_index facind on facind.id_fac_index=tarind.id_fac_index
+                        inner join factur.ttarifa tarifa on tarifa.id_tarifa=tarind.id_tarifa
+                        inner join factur.tcategoria catego on catego.id_categoria=tarifa.id_categoria
 						inner join segu.tusuario usu1 on usu1.id_usuario = tarind.id_usuario_reg
 						left join segu.tusuario usu2 on usu2.id_usuario = tarind.id_usuario_mod
 				        where  ';
@@ -82,7 +87,10 @@ BEGIN
 			--Sentencia de la consulta de conteo de registros
 			v_consulta:='select count(id_tarifa_index)
 					    from factur.ttarifa_index tarind
-					    inner join segu.tusuario usu1 on usu1.id_usuario = tarind.id_usuario_reg
+					    inner join factur.tfactor_index facind on facind.id_fac_index=tarind.id_fac_index
+                        inner join factur.ttarifa tarifa on tarifa.id_tarifa=tarind.id_tarifa
+                        inner join factur.tcategoria catego on catego.id_categoria=tarifa.id_categoria
+						inner join segu.tusuario usu1 on usu1.id_usuario = tarind.id_usuario_reg
 						left join segu.tusuario usu2 on usu2.id_usuario = tarind.id_usuario_mod
 					    where ';
 			
@@ -109,7 +117,5 @@ EXCEPTION
 			v_resp = pxp.f_agrega_clave(v_resp,'procedimientos',v_nombre_funcion);
 			raise exception '%',v_resp;
 END;
-$BODY$
-LANGUAGE 'plpgsql' VOLATILE
-COST 100;
-ALTER FUNCTION "factur"."ft_tarifa_index_sel"(integer, integer, character varying, character varying) OWNER TO postgres;
+$function$
+

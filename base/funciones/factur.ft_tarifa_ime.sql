@@ -1,8 +1,7 @@
-CREATE OR REPLACE FUNCTION "factur"."ft_tarifa_ime" (	
-				p_administrador integer, p_id_usuario integer, p_tabla character varying, p_transaccion character varying)
-RETURNS character varying AS
-$BODY$
-
+CREATE OR REPLACE FUNCTION factur.ft_tarifa_ime(p_administrador integer, p_id_usuario integer, p_tabla character varying, p_transaccion character varying)
+ RETURNS character varying
+ LANGUAGE plpgsql
+AS $function$
 /**************************************************************************
  SISTEMA:		Sistema de Lecturacion y Facturacion
  FUNCION: 		factur.ft_tarifa_ime
@@ -53,7 +52,7 @@ BEGIN
 			valor_final,
 			factor_indexacion,
 			tipo_tarifa,
-			estado,
+			
 			id_categoria,
 			id_usuario_reg,
 			fecha_reg,
@@ -71,7 +70,7 @@ BEGIN
 			v_parametros.valor_final,
 			v_parametros.factor_indexacion,
 			v_parametros.tipo_tarifa,
-			v_parametros.estado,
+			
 			v_parametros.id_categoria,
 			p_id_usuario,
 			now(),
@@ -113,8 +112,8 @@ BEGIN
 			valor_final = v_parametros.valor_final,
 			factor_indexacion = v_parametros.factor_indexacion,
 			tipo_tarifa = v_parametros.tipo_tarifa,
-			estado = v_parametros.estado,
-			id_categoria = v_parametros.id_categoria,
+			
+		
 			id_usuario_mod = p_id_usuario,
 			fecha_mod = now(),
 			id_usuario_ai = v_parametros._id_usuario_ai,
@@ -169,7 +168,5 @@ EXCEPTION
 		raise exception '%',v_resp;
 				        
 END;
-$BODY$
-LANGUAGE 'plpgsql' VOLATILE
-COST 100;
-ALTER FUNCTION "factur"."ft_tarifa_ime"(integer, integer, character varying, character varying) OWNER TO postgres;
+$function$
+

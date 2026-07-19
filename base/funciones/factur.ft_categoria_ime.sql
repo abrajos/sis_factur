@@ -1,8 +1,7 @@
-CREATE OR REPLACE FUNCTION "factur"."ft_categoria_ime" (	
-				p_administrador integer, p_id_usuario integer, p_tabla character varying, p_transaccion character varying)
-RETURNS character varying AS
-$BODY$
-
+CREATE OR REPLACE FUNCTION factur.ft_categoria_ime(p_administrador integer, p_id_usuario integer, p_tabla character varying, p_transaccion character varying)
+ RETURNS character varying
+ LANGUAGE plpgsql
+AS $function$
 /**************************************************************************
  SISTEMA:		Sistema de Lecturacion y Facturacion
  FUNCION: 		factur.ft_categoria_ime
@@ -49,10 +48,10 @@ BEGIN
 			estado_reg,
 			importe_garantia,
 			desc_categoria,
-			estado,
+			
 			sw_lectura_potencia_contratada,
 			sw_industrial,
-			id_cuenta,
+			
 			id_usuario_reg,
 			fecha_reg,
 			usuario_ai,
@@ -61,14 +60,14 @@ BEGIN
 			fecha_mod
           	) values(
 			v_parametros.tiempo_factor_consumo,
-			v_parametros.id_param,
+			1,
 			'activo',
 			v_parametros.importe_garantia,
 			v_parametros.desc_categoria,
-			v_parametros.estado,
-			v_parametros.sw_lectura_potencia_contratada,
+			
 			v_parametros.sw_industrial,
-			v_parametros.id_cuenta,
+			v_parametros.sw_industrial,
+			
 			p_id_usuario,
 			now(),
 			v_parametros._nombre_usuario_ai,
@@ -102,13 +101,13 @@ BEGIN
 			--Sentencia de la modificacion
 			update factur.tcategoria set
 			tiempo_factor_consumo = v_parametros.tiempo_factor_consumo,
-			id_param = v_parametros.id_param,
+			
 			importe_garantia = v_parametros.importe_garantia,
 			desc_categoria = v_parametros.desc_categoria,
-			estado = v_parametros.estado,
+			
 			sw_lectura_potencia_contratada = v_parametros.sw_lectura_potencia_contratada,
 			sw_industrial = v_parametros.sw_industrial,
-			id_cuenta = v_parametros.id_cuenta,
+		
 			id_usuario_mod = p_id_usuario,
 			fecha_mod = now(),
 			id_usuario_ai = v_parametros._id_usuario_ai,
@@ -163,7 +162,5 @@ EXCEPTION
 		raise exception '%',v_resp;
 				        
 END;
-$BODY$
-LANGUAGE 'plpgsql' VOLATILE
-COST 100;
-ALTER FUNCTION "factur"."ft_categoria_ime"(integer, integer, character varying, character varying) OWNER TO postgres;
+$function$
+

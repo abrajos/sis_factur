@@ -1,7 +1,7 @@
-CREATE OR REPLACE FUNCTION "factur"."ft_tarifa_sel"(	
-				p_administrador integer, p_id_usuario integer, p_tabla character varying, p_transaccion character varying)
-RETURNS character varying AS
-$BODY$
+CREATE OR REPLACE FUNCTION factur.ft_tarifa_sel(p_administrador integer, p_id_usuario integer, p_tabla character varying, p_transaccion character varying)
+ RETURNS character varying
+ LANGUAGE plpgsql
+AS $function$
 /**************************************************************************
  SISTEMA:		Sistema de Lecturacion y Facturacion
  FUNCION: 		factur.ft_tarifa_sel
@@ -61,6 +61,7 @@ BEGIN
 						usu1.cuenta as usr_reg,
 						usu2.cuenta as usr_mod	
 						from factur.ttarifa tarifa
+                        inner join  factur.tcategoria catego on catego.id_categoria= tarifa.id_categoria
 						inner join segu.tusuario usu1 on usu1.id_usuario = tarifa.id_usuario_reg
 						left join segu.tusuario usu2 on usu2.id_usuario = tarifa.id_usuario_mod
 				        where  ';
@@ -87,6 +88,7 @@ BEGIN
 			--Sentencia de la consulta de conteo de registros
 			v_consulta:='select count(id_tarifa)
 					    from factur.ttarifa tarifa
+                        inner join  factur.tcategoria catego on catego.id_categoria= tarifa.id_categoria
 					    inner join segu.tusuario usu1 on usu1.id_usuario = tarifa.id_usuario_reg
 						left join segu.tusuario usu2 on usu2.id_usuario = tarifa.id_usuario_mod
 					    where ';
@@ -114,7 +116,5 @@ EXCEPTION
 			v_resp = pxp.f_agrega_clave(v_resp,'procedimientos',v_nombre_funcion);
 			raise exception '%',v_resp;
 END;
-$BODY$
-LANGUAGE 'plpgsql' VOLATILE
-COST 100;
-ALTER FUNCTION "factur"."ft_tarifa_sel"(integer, integer, character varying, character varying) OWNER TO postgres;
+$function$
+

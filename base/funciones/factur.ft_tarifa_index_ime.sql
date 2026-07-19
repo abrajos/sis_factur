@@ -1,8 +1,7 @@
-CREATE OR REPLACE FUNCTION "factur"."ft_tarifa_index_ime" (	
-				p_administrador integer, p_id_usuario integer, p_tabla character varying, p_transaccion character varying)
-RETURNS character varying AS
-$BODY$
-
+CREATE OR REPLACE FUNCTION factur.ft_tarifa_index_ime(p_administrador integer, p_id_usuario integer, p_tabla character varying, p_transaccion character varying)
+ RETURNS character varying
+ LANGUAGE plpgsql
+AS $function$
 /**************************************************************************
  SISTEMA:		Sistema de Lecturacion y Facturacion
  FUNCION: 		factur.ft_tarifa_index_ime
@@ -26,7 +25,12 @@ DECLARE
 	v_nombre_funcion        text;
 	v_mensaje_error         text;
 	v_id_tarifa_index	integer;
-			    
+    v_gestion			numeric;
+    v_periodo			numeric;
+    v_record			record;
+    v_valor_index		numeric;
+    v_rec			record;
+        		    
 BEGIN
 
     v_nombre_funcion = 'factur.ft_tarifa_index_ime';
@@ -137,6 +141,69 @@ BEGIN
             return v_resp;
 
 		end;
+    
+    
+	/*********************************    
+ 	#TRANSACCION:  'FACTUR_indtar_pro'
+ 	#DESCRIPCION:	Indexacion de tarifas
+ 	#AUTOR:		admin	
+ 	#FECHA:		15-11-2025 04:10:02
+	***********************************/
+
+	elsif(p_transaccion='FACTUR_indtar_pro')then
+			
+    		
+		begin
+        	 select facind.gestion, facind.periodo,  facind.valor_index 
+            into v_rec
+            from factur.tfactor_index facind
+            where facind.id_fac_index=v_parametros.id_fac_index;
+           
+        		
+            for v_record in select catego.desc_categoria, tarifa.desc_tarifa, tarifa.importe_tarifa, tarifa.id_tarifa
+								from factur.tcategoria catego
+								inner join factur.ttarifa tarifa on tarifa.id_categoria=catego.id_categoria
+								WHERE catego.estado_reg = 'activo'
+			loop
+					insert into factur.ttarifa_index(
+                      id_fac_index,
+                      id_tarifa,
+                      gestion,
+                      importe_index,
+                      estado_reg,
+                      periodo,
+                      id_usuario_ai,
+                      usuario_ai,
+                      fecha_reg,
+                      id_usuario_reg,
+                      fecha_mod,
+                      id_usuario_mod
+                      ) values(
+                      v_parametros.id_fac_index,
+                      v_record.id_tarifa,
+                      v_rec.gestion,
+                      v_record.importe_tarifa * v_rec.valor_index ,
+                      'activo',
+                      v_rec.periodo,
+                      v_parametros._id_usuario_ai,
+                      v_parametros._nombre_usuario_ai,
+                      now(),
+                      p_id_usuario,
+                      null,
+                      null
+                      );
+			end loop;
+        
+			
+               
+            --Definicion de la respuesta
+            v_resp = pxp.f_agrega_clave(v_resp,'mensaje','Tarifas Indexadas '); 
+            v_resp = pxp.f_agrega_clave(v_resp,'id_tarifa_index',v_parametros.id_fac_index::varchar);
+              
+            --Devuelve la respuesta
+            return v_resp;
+
+		end;
          
 	else
      
@@ -154,7 +221,5 @@ EXCEPTION
 		raise exception '%',v_resp;
 				        
 END;
-$BODY$
-LANGUAGE 'plpgsql' VOLATILE
-COST 100;
-ALTER FUNCTION "factur"."ft_tarifa_index_ime"(integer, integer, character varying, character varying) OWNER TO postgres;
+$function$
+

@@ -1,7 +1,13 @@
-CREATE OR REPLACE FUNCTION factur.ft_parametro_ime(p_administrador integer, p_id_usuario integer, p_tabla character varying, p_transaccion character varying)
- RETURNS character varying
- LANGUAGE plpgsql
-AS $function$
+--------------- SQL ---------------
+
+CREATE OR REPLACE FUNCTION factur.ft_parametro_ime (
+  p_administrador integer,
+  p_id_usuario integer,
+  p_tabla varchar,
+  p_transaccion varchar
+)
+RETURNS varchar AS
+$body$
 /**************************************************************************
  SISTEMA:		Sistema de Lecturacion y Facturacion
  FUNCION: 		factur.ft_parametro_ime
@@ -145,18 +151,18 @@ BEGIN
 			--Sentencia de la modificacion
 			update factur.tparametro set
 			nro_servicio = v_parametros.nro_servicio,
-			sis_facturacion_cobranza = v_parametros.sis_facturacion_cobranza,
+			--sis_facturacion_cobranza = v_parametros.sis_facturacion_cobranza,
 			telefono_sucursal = v_parametros.telefono_sucursal,
 			periodo = v_parametros.periodo,
 			gestion = v_parametros.gestion,
 			id_moneda = v_parametros.id_moneda,
-			nro_sucursal_distribucion = v_parametros.nro_sucursal_distribucion,
+			--nro_sucursal_distribucion = v_parametros.nro_sucursal_distribucion,
 			nro_venta = v_parametros.nro_venta,
 			nro_cuenta = v_parametros.nro_cuenta,
-			id_depto_regional = v_parametros.id_depto_regional,
-			nro_reclamo_02 = v_parametros.nro_reclamo_02,
-			nro_reclamo_03 = v_parametros.nro_reclamo_03,
-			nro_contrato = v_parametros.nro_contrato,
+			--id_depto_regional = v_parametros.id_depto_regional,
+			--nro_reclamo_02 = v_parametros.nro_reclamo_02,
+			--nro_reclamo_03 = v_parametros.nro_reclamo_03,
+			--nro_contrato = v_parametros.nro_contrato,
 			telefono_odeco = v_parametros.telefono_odeco,
 			celular_odeco = v_parametros.celular_odeco,
 			ubicacion_sucursal = v_parametros.ubicacion_sucursal,
@@ -165,11 +171,11 @@ BEGIN
 			representante = v_parametros.representante,
 			ciudad = v_parametros.ciudad,
 			codigo_sistema = v_parametros.codigo_sistema,
-			lugar = v_parametros.lugar,
+			--lugar = v_parametros.lugar,
 			direccion_sucursal = v_parametros.direccion_sucursal,
 			tasa_interes = v_parametros.tasa_interes,
-			cod_empresa = v_parametros.cod_empresa,
-			id_fina_regi_prog_proy_acti = v_parametros.id_fina_regi_prog_proy_acti,
+			--cod_empresa = v_parametros.cod_empresa,
+			--id_fina_regi_prog_proy_acti = v_parametros.id_fina_regi_prog_proy_acti,
 			tiene_caja = v_parametros.tiene_caja,
 			firma_tramite = v_parametros.firma_tramite,
 			nro_tramite = v_parametros.nro_tramite,
@@ -228,5 +234,9 @@ EXCEPTION
 		raise exception '%',v_resp;
 				        
 END;
-$function$
-
+$body$
+LANGUAGE 'plpgsql'
+VOLATILE
+CALLED ON NULL INPUT
+SECURITY INVOKER
+COST 100;

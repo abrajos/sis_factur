@@ -1,3 +1,5 @@
+-- DROP FUNCTION factur.ft_clie_desc_sel(int4, int4, varchar, varchar);
+
 CREATE OR REPLACE FUNCTION factur.ft_clie_desc_sel(p_administrador integer, p_id_usuario integer, p_tabla character varying, p_transaccion character varying)
  RETURNS character varying
  LANGUAGE plpgsql
@@ -51,8 +53,11 @@ BEGIN
 						cli_dsc.id_usuario_mod,
 						cli_dsc.fecha_mod,
 						usu1.cuenta as usr_reg,
-						usu2.cuenta as usr_mod	
+						usu2.cuenta as usr_mod,
+						dsc.desc_descuento
 						from factur.tclie_desc cli_dsc
+						inner join factur.tcliente client on client.id_cliente = cli_dsc.id_cliente
+						inner join factur.tdescuento dsc on dsc.id_descuento = cli_dsc.id_descuento 
 						inner join segu.tusuario usu1 on usu1.id_usuario = cli_dsc.id_usuario_reg
 						left join segu.tusuario usu2 on usu2.id_usuario = cli_dsc.id_usuario_mod
 				        where  ';
@@ -79,6 +84,8 @@ BEGIN
 			--Sentencia de la consulta de conteo de registros
 			v_consulta:='select count(id_clie_desc)
 					    from factur.tclie_desc cli_dsc
+						inner join factur.tcliente client on client.id_cliente = cli_dsc.id_cliente 
+						inner join factur.tdescuento dsc on dsc.id_descuento = cli_dsc.id_descuento 
 					    inner join segu.tusuario usu1 on usu1.id_usuario = cli_dsc.id_usuario_reg
 						left join segu.tusuario usu2 on usu2.id_usuario = cli_dsc.id_usuario_mod
 					    where ';
@@ -107,4 +114,4 @@ EXCEPTION
 			raise exception '%',v_resp;
 END;
 $function$
-
+;

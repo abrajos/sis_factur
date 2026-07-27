@@ -1,3 +1,5 @@
+-- DROP FUNCTION factur.ft_tarifa_index_ime(int4, int4, varchar, varchar);
+
 CREATE OR REPLACE FUNCTION factur.ft_tarifa_index_ime(p_administrador integer, p_id_usuario integer, p_tabla character varying, p_transaccion character varying)
  RETURNS character varying
  LANGUAGE plpgsql
@@ -30,6 +32,7 @@ DECLARE
     v_record			record;
     v_valor_index		numeric;
     v_rec			record;
+	v_count_tarifa_index integer;
         		    
 BEGIN
 
@@ -158,48 +161,55 @@ BEGIN
             into v_rec
             from factur.tfactor_index facind
             where facind.id_fac_index=v_parametros.id_fac_index;
-           
-        		
-            for v_record in select catego.desc_categoria, tarifa.desc_tarifa, tarifa.importe_tarifa, tarifa.id_tarifa
-								from factur.tcategoria catego
-								inner join factur.ttarifa tarifa on tarifa.id_categoria=catego.id_categoria
-								WHERE catego.estado_reg = 'activo'
-			loop
-					insert into factur.ttarifa_index(
-                      id_fac_index,
-                      id_tarifa,
-                      gestion,
-                      importe_index,
-                      estado_reg,
-                      periodo,
-                      id_usuario_ai,
-                      usuario_ai,
-                      fecha_reg,
-                      id_usuario_reg,
-                      fecha_mod,
-                      id_usuario_mod
-                      ) values(
-                      v_parametros.id_fac_index,
-                      v_record.id_tarifa,
-                      v_rec.gestion,
-                      v_record.importe_tarifa * v_rec.valor_index ,
-                      'activo',
-                      v_rec.periodo,
-                      v_parametros._id_usuario_ai,
-                      v_parametros._nombre_usuario_ai,
-                      now(),
-                      p_id_usuario,
-                      null,
-                      null
-                      );
-			end loop;
-        
 			
-               
-            --Definicion de la respuesta
-            v_resp = pxp.f_agrega_clave(v_resp,'mensaje','Tarifas Indexadas '); 
-            v_resp = pxp.f_agrega_clave(v_resp,'id_tarifa_index',v_parametros.id_fac_index::varchar);
-              
+			select count(ti.id_fac_index) into v_count_tarifa_index 
+			from factur.ttarifa_index ti
+			where ti.id_fac_index = v_parametros.id_fac_index;          
+        	
+			if(v_count_tarifa_index = 0)then
+	            for v_record in select catego.desc_categoria, tarifa.desc_tarifa, tarifa.importe_tarifa, tarifa.id_tarifa
+									from factur.tcategoria catego
+									inner join factur.ttarifa tarifa on tarifa.id_categoria=catego.id_categoria
+									WHERE catego.estado_reg = 'activo'
+				
+				loop
+						insert into factur.ttarifa_index(
+	                      id_fac_index,
+	                      id_tarifa,
+	                      gestion,
+	                      importe_index,
+	                      estado_reg,
+	                      periodo,
+	                      id_usuario_ai,
+	                      usuario_ai,
+	                      fecha_reg,
+	                      id_usuario_reg,
+	                      fecha_mod,
+	                      id_usuario_mod
+	                      ) values(
+	                      v_parametros.id_fac_index,
+	                      v_record.id_tarifa,
+	                      v_rec.gestion,
+	                      v_record.importe_tarifa * v_rec.valor_index ,
+	                      'activo',
+	                      v_rec.periodo,
+	                      v_parametros._id_usuario_ai,
+	                      v_parametros._nombre_usuario_ai,
+	                      now(),
+	                      p_id_usuario,
+	                      null,
+	                      null
+	                      );
+				end loop;
+				--Definicion de la respuesta
+		        v_resp = pxp.f_agrega_clave(v_resp,'mensaje','Tarifas Indexadas '); 
+		        v_resp = pxp.f_agrega_clave(v_resp,'id_tarifa_index',v_parametros.id_fac_index::varchar);
+				return v_resp;
+			else
+				-- Lanza una excepción que PXP captura como error
+			    raise exception 'Las tarifas para este registro ya fueron indexadas anteriormente.';
+     		end if;
+    			
             --Devuelve la respuesta
             return v_resp;
 
@@ -222,4 +232,4 @@ EXCEPTION
 				        
 END;
 $function$
-
+;

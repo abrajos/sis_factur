@@ -144,6 +144,49 @@ class MODRuta extends MODbase{
 		//Devuelve la respuesta
 		return $this->respuesta;
 	}
+
+	function listarMunicipio(){
+		//Definicion de variables para ejecucion del procedimientp
+		$this->procedimiento='factur.ft_ruta_sel';
+		$this->transaccion='FACTUR_rump_SEL';
+		$this->tipo_procedimiento='SEL';//tipo de transaccion
+				
+		//Definicion de la lista del resultado del query
+		$this->captura('id_lugar','int4');
+		$this->captura('codigo','varchar');
+		$this->captura('nombre','varchar');
+		$this->captura('tipo','varchar');
+		
+		//Ejecuta la instruccion
+		$this->armarConsulta();
+		$this->ejecutarConsulta();
+		
+		//Devuelve la respuesta
+		return $this->respuesta;
+	}
+
+	function activarLecturacion(){
+		//Definicion de variables para ejecucion del procedimiento
+		$this->procedimiento='factur.ft_ruta_ime';
+		$this->transaccion='FACTUR_ruta_ACT';
+		$this->tipo_procedimiento='IME';
+				
+		//Define los parametros para la funcion
+		$this->setParametro('id_ruta','id_ruta','int4');
+		$this->setParametro('fecha_lectura','fecha_lectura','date');
+		$this->setParametro('fecha_vence','fecha_vence','date');
+		$this->setParametro('fecha_proxmed','fecha_proxmed','date');
+		$this->setParametro('fecha_proxemi','fecha_proxemi','date');
+		$this->setParametro('fecha_factura','fecha_factura','date');
+		$this->setParametro('sw_proceso','sw_proceso','varchar');
+
+		//Ejecuta la instruccion
+		$this->armarConsulta();
+		$this->ejecutarConsulta();
+
+		//Devuelve la respuesta
+		return $this->respuesta;
+	}
 			
 }
 ?>

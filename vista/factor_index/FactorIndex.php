@@ -10,8 +10,7 @@
 header("content-type: text/javascript; charset=UTF-8");
 ?>
 <script>
-Phx.vista.FactorIndex=Ext.extend(Phx.gridInterfaz,{
-
+Phx.vista.FactorIndex=Ext.extend(Phx.gridInterfaz, {
 	constructor:function(config){
 		this.maestro=config.maestro;
     	//llama al constructor de la clase padre
@@ -250,43 +249,49 @@ Phx.vista.FactorIndex=Ext.extend(Phx.gridInterfaz,{
         width:'90%',
         cls:'TarifaIndex'
    },
-
-   indexarTarifas : function () {
-   		//AJAX tiene q revisar revisar si hay una ficha para llamar, si hay una ficha anterior en atencion por el mismo usuario o si no hay fichas para atender
-   		//si no hay fichas para atender lanzar alerta
-   		//si ya hay una ficha en atencion para el usuario devovler esa ficha
-   		//Si hay una nueva ficha para atender, cambiar el estado de la ficha, asignarla al usuario y devolver al ficha
-   		
+   
+	indexarTarifas: function () {
 		var rec = this.sm.getSelected();
 		var data = rec.data;
+
 		if (data) {
 			Phx.CP.loadingShow();
-   			Ext.Ajax.request({
+			Ext.Ajax.request({
 				url: '../../sis_factur/control/TarifaIndex/indexarTarifas',
-			  	params:{
-			  		id_fac_index: data.id_fac_index
-			      },
-			      success:this.successRep,
-			      failure: this.conexionFailure,
-			      timeout:this.timeout,
-			      scope:this
+				params: {
+					id_fac_index: data.id_fac_index
+				},
+				success: this.successRep,
+				failure: function(response, opts) {
+					Phx.CP.loadingHide();
+					
+					// Decodificamos la respuesta JSON del servidor
+					var reg = Ext.util.JSON.decode(Ext.util.Format.trim(response.responseText));
+					
+					// Capturamos el mensaje de la excepción de PostgreSQL
+					var msg = reg.ROOT.detalle.mensaje || 'Las tarifas ya fueron indexadas anteriormente.';
+					
+					// Desplegamos un mensaje limpio de advertencia
+					Ext.Msg.show({
+						title: 'Aviso',
+						msg: msg,
+						buttons: Ext.Msg.OK,
+						icon: Ext.Msg.WARNING
+					});
+				},
+				timeout: this.timeout,
+				scope: this
 			});
-   		//Cargar el formulario con los datos de la ficha devuelta en el ajax
 		}
-
-
-
-
-   },
-   successRep:function(resp){
-        Phx.CP.loadingHide();
-        var reg = Ext.util.JSON.decode(Ext.util.Format.trim(resp.responseText));
-        var datos = {datos:reg.datos[0]};
-        this.onButtonAct();
-        
 	},
-	}
-)
+	successRep:function(resp){
+		Phx.CP.loadingHide();
+			var reg = Ext.util.JSON.decode(Ext.util.Format.trim(resp.responseText));
+			var datos = {datos:reg.datos[0]};
+			this.onButtonAct();
+			
+	},
+})
 </script>
 		
 		

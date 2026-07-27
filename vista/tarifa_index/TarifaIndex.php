@@ -312,8 +312,7 @@ Phx.vista.TarifaIndex=Ext.extend(Phx.gridInterfaz,{
 
         this.load({params: {start: 0, limit: 50}})
     },
-	}
-)
+})
 </script>
 		
 		

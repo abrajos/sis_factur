@@ -1,3 +1,5 @@
+-- DROP FUNCTION factur.ft_tarifa_index_sel(int4, int4, varchar, varchar);
+
 CREATE OR REPLACE FUNCTION factur.ft_tarifa_index_sel(p_administrador integer, p_id_usuario integer, p_tabla character varying, p_transaccion character varying)
  RETURNS character varying
  LANGUAGE plpgsql
@@ -118,4 +120,4 @@ EXCEPTION
 			raise exception '%',v_resp;
 END;
 $function$
-
+;

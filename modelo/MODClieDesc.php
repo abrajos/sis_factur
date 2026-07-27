@@ -32,6 +32,7 @@ class MODClieDesc extends MODbase{
 		$this->captura('fecha_mod','timestamp');
 		$this->captura('usr_reg','varchar');
 		$this->captura('usr_mod','varchar');
+		$this->captura('desc_descuento','varchar');
 		
 		//Ejecuta la instruccion
 		$this->armarConsulta();

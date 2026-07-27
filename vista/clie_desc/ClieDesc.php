@@ -17,7 +17,8 @@ Phx.vista.ClieDesc=Ext.extend(Phx.gridInterfaz,{
     	//llama al constructor de la clase padre
 		Phx.vista.ClieDesc.superclass.constructor.call(this,config);
 		this.init();
-		this.load({params:{start:0, limit:this.tam_pag}})
+		//this.load({params:{start:0, limit:this.tam_pag}})
+		this.iniciarEventos();
 	},
 			
 	Atributos:[
@@ -49,25 +50,25 @@ Phx.vista.ClieDesc=Ext.extend(Phx.gridInterfaz,{
 		{
 			config: {
 				name: 'id_descuento',
-				fieldLabel: 'id_descuento',
+				fieldLabel: 'Descuento',
 				allowBlank: false,
 				emptyText: 'Elija una opción...',
 				store: new Ext.data.JsonStore({
-					url: '../../sis_/control/Clase/Metodo',
+					url: '../../sis_factur/control/Descuento/listarDescuento',
 					id: 'id_',
 					root: 'datos',
 					sortInfo: {
-						field: 'nombre',
+						field: 'desc_descuento',
 						direction: 'ASC'
 					},
 					totalProperty: 'total',
-					fields: ['id_', 'nombre', 'codigo'],
+					fields: ['id_descuento', 'desc_descuento', 'porcentaje'],
 					remoteSort: true,
-					baseParams: {par_filtro: 'movtip.nombre#movtip.codigo'}
+					baseParams: {par_filtro: 'dsc.desc_descuento'}
 				}),
-				valueField: 'id_',
-				displayField: 'nombre',
-				gdisplayField: 'desc_',
+				valueField: 'id_descuento',
+				displayField: 'desc_descuento',
+				gdisplayField: 'desc_descuento',
 				hiddenName: 'id_descuento',
 				forceSelection: true,
 				typeAhead: false,
@@ -80,57 +81,24 @@ Phx.vista.ClieDesc=Ext.extend(Phx.gridInterfaz,{
 				gwidth: 150,
 				minChars: 2,
 				renderer : function(value, p, record) {
-					return String.format('{0}', record.data['desc_']);
+					return String.format('{0}', record.data['desc_descuento']);
 				}
 			},
 			type: 'ComboBox',
 			id_grupo: 0,
-			filters: {pfiltro: 'movtip.nombre',type: 'string'},
+			filters: {pfiltro: 'dsc.desc_descuento',type: 'string'},
 			grid: true,
 			form: true
 		},
 		{
-			config: {
-				name: 'id_cliente',
-				fieldLabel: 'id_cliente',
-				allowBlank: false,
-				emptyText: 'Elija una opción...',
-				store: new Ext.data.JsonStore({
-					url: '../../sis_/control/Clase/Metodo',
-					id: 'id_',
-					root: 'datos',
-					sortInfo: {
-						field: 'nombre',
-						direction: 'ASC'
-					},
-					totalProperty: 'total',
-					fields: ['id_', 'nombre', 'codigo'],
-					remoteSort: true,
-					baseParams: {par_filtro: 'movtip.nombre#movtip.codigo'}
-				}),
-				valueField: 'id_',
-				displayField: 'nombre',
-				gdisplayField: 'desc_',
-				hiddenName: 'id_cliente',
-				forceSelection: true,
-				typeAhead: false,
-				triggerAction: 'all',
-				lazyRender: true,
-				mode: 'remote',
-				pageSize: 15,
-				queryDelay: 1000,
-				anchor: '100%',
-				gwidth: 150,
-				minChars: 2,
-				renderer : function(value, p, record) {
-					return String.format('{0}', record.data['desc_']);
-				}
+			//configuracion del componente
+			config:{
+					labelSeparator:'',
+					inputType:'hidden',
+					name: 'id_cliente'
 			},
-			type: 'ComboBox',
-			id_grupo: 0,
-			filters: {pfiltro: 'movtip.nombre',type: 'string'},
-			grid: true,
-			form: true
+			type:'Field',
+			form:true 
 		},
 		{
 			config:{
@@ -244,16 +212,35 @@ Phx.vista.ClieDesc=Ext.extend(Phx.gridInterfaz,{
 		{name:'fecha_mod', type: 'date',dateFormat:'Y-m-d H:i:s.u'},
 		{name:'usr_reg', type: 'string'},
 		{name:'usr_mod', type: 'string'},
-		
+		{name:'desc_descuento', type: 'string'},
 	],
 	sortInfo:{
 		field: 'id_clie_desc',
 		direction: 'ASC'
 	},
 	bdel:true,
-	bsave:true
-	}
-)
+	bsave:true,
+    iniciarEventos: function(){
+		
+	},
+	preparaMenu: function (tb) {
+        // llamada funcion clace padre
+        Phx.vista.ClieDesc.superclass.preparaMenu.call(this, tb)
+
+    },
+    onButtonNew: function () {
+		//var_dump(this.maestro.id_cliente); exit();
+        Phx.vista.ClieDesc.superclass.onButtonNew.call(this);
+        this.getComponente('id_cliente').setValue(this.maestro.id_cliente);
+    },
+    onReloadPage: function (m) {
+        this.maestro = m;
+        console.log(this.maestro);
+        this.store.baseParams = {id_cliente: this.maestro.id_cliente};
+        this.load({params: {start: 0, limit: 50}})
+    },
+
+})
 </script>
 		
 		

@@ -12,14 +12,25 @@ header("content-type: text/javascript; charset=UTF-8");
 <script>
 Phx.vista.Ruta=Ext.extend(Phx.gridInterfaz,{
 
-	constructor:function(config){
-		this.maestro=config.maestro;
-    	//llama al constructor de la clase padre
-		Phx.vista.Ruta.superclass.constructor.call(this,config);
-		this.init();
-		this.load({params:{start:0, limit:this.tam_pag}})
-	},
-			
+	constructor: function(config){
+        this.maestro = config.maestro;
+        
+        // 1. Constructor padre
+        Phx.vista.Ruta.superclass.constructor.call(this, config);
+        
+        // 2. Definir botones ANTES de init()
+        this.addButton('btnLlamar', {
+            text: 'Activar lecturacion',
+            iconCls: 'bchecklist',
+            disabled: false,
+            handler: this.activarRutas,
+            tooltip: '<b>Activar lecturacion</b><br/>Activar lecturas por periodo'
+        });
+
+        // 3. Inicializar vista y cargar datos
+        this.init();
+        this.load({params: {start: 0, limit: this.tam_pag}});
+    }, // <-- OJO CON ESTA COMA OBLIGATORIA	
 	Atributos:[
 		{
 			//configuracion del componente
@@ -109,21 +120,21 @@ Phx.vista.Ruta=Ext.extend(Phx.gridInterfaz,{
 				allowBlank: true,
 				emptyText: 'Elija una opción...',
 				store: new Ext.data.JsonStore({
-					url: '../../sis_/control/Clase/Metodo',
-					id: 'id_',
+					url: '../../sis_factur/control/Ruta/listarMunicipio',
+					id: 'id_lugar',
 					root: 'datos',
 					sortInfo: {
 						field: 'nombre',
 						direction: 'ASC'
 					},
 					totalProperty: 'total',
-					fields: ['id_', 'nombre', 'codigo'],
+					fields: ['id_lugar', 'nombre', 'codigo'],
 					remoteSort: true,
-					baseParams: {par_filtro: 'movtip.nombre#movtip.codigo'}
+					baseParams: {par_filtro: 't.nombre#t.codigo'}
 				}),
-				valueField: 'id_',
+				valueField: 'id_lugar',
 				displayField: 'nombre',
-				gdisplayField: 'desc_',
+				gdisplayField: 'nombre',
 				hiddenName: 'id_municipio',
 				forceSelection: true,
 				typeAhead: false,
@@ -136,7 +147,7 @@ Phx.vista.Ruta=Ext.extend(Phx.gridInterfaz,{
 				gwidth: 150,
 				minChars: 2,
 				renderer : function(value, p, record) {
-					return String.format('{0}', record.data['desc_']);
+					return String.format('{0}', record.data['nombre']);
 				}
 			},
 			type: 'ComboBox',
@@ -543,9 +554,152 @@ Phx.vista.Ruta=Ext.extend(Phx.gridInterfaz,{
 		direction: 'ASC'
 	},
 	bdel:true,
-	bsave:true
+	bsave:true,
+	activarRutas: function () {
+		// Obtención de datos de item seleccionado en tabla
+		var rec = this.sm.getSelected();
+		if (!rec) {
+			Ext.Msg.alert('Atención', 'Por favor seleccione una ruta de la lista primero.');
+			return;
+		}
+		
+		// Crear o reutilizar la ventana del formulario
+		if (!this.winActivarRuta) {
+			
+			// Objeto de configuración común para posponer la validación hasta el Submit
+			var configFecha = {
+				xtype: 'datefield',
+				format: 'd/m/Y',
+				allowBlank: false,
+				anchor: '100%',
+				validateOnBlur: false,   // Evita que se marque rojo al salir del campo
+				validationEvent: false   // Evita que se valide al escribir o interactuar
+			};
+
+			this.formActivarRuta = new Ext.form.FormPanel({
+				border: false,
+				bodyStyle: 'padding:10px;',
+				labelWidth: 130,
+				autoScroll: true,
+				items: [
+					{
+						xtype: 'hidden',
+						name: 'id_ruta'
+					},
+					Ext.apply({ fieldLabel: 'Fecha Lectura', name: 'fecha_lectura' }, configFecha),
+					Ext.apply({ fieldLabel: 'Fecha Vencimiento', name: 'fecha_vence' }, configFecha),
+					Ext.apply({ fieldLabel: 'Fecha Factura', name: 'fecha_factura' }, configFecha),
+					Ext.apply({ fieldLabel: 'Fecha Próx. Medición', name: 'fecha_proxmed' }, configFecha),
+					Ext.apply({ fieldLabel: 'Fecha Próx. Emisión', name: 'fecha_proxemi' }, configFecha)
+				]
+			});
+
+			this.winActivarRuta = new Ext.Window({
+				title: 'Activar Lecturación de Ruta',
+				collapsible: false,
+				maximizable: false,
+				width: 450,
+				height: 400,
+				minWidth: 300,
+				minHeight: 300,
+				layout: 'fit',
+				plain: true,
+				bodyStyle: 'padding:5px;',
+				buttonAlign: 'center',
+				items: this.formActivarRuta,
+				modal: true,
+				closeAction: 'hide',
+				buttons: [{
+					text: 'Guardar / Activar',
+					handler: this.guardarActivarRuta,
+					scope: this
+				}, {
+					text: 'Cancelar',
+					handler: function () {
+						this.winActivarRuta.hide();
+					},
+					scope: this
+				}]
+			});
+		}
+
+		// Mostrar ventana y limpiar estados previos
+		this.winActivarRuta.show();
+		var form = this.formActivarRuta.getForm();
+		form.reset();
+		form.loadRecord(rec);
+		form.clearInvalid(); // Remueve cualquier borde rojo que haya quedado activo
+	},
+
+	guardarActivarRuta: function () {
+		var form = this.formActivarRuta.getForm();
+
+		if (form.isValid()) {
+			Phx.CP.loadingShow();
+			
+			Ext.Ajax.request({
+				url: '../../sis_factur/control/Ruta/activarLecturacion',
+				params: form.getValues(),
+				
+				// Usamos 'callback' en lugar de separarlo en success/failure.
+				// Esto captura la respuesta independientemente del estado HTTP o de PXP.
+				callback: function (options, success, response) {
+					Phx.CP.loadingHide();
+
+					// 1. Ocultar SIEMPRE la ventana emergente primero
+					if (this.winActivarRuta) {
+						this.winActivarRuta.hide();
+					}
+
+					var mensajeLimpio = 'La ruta elegida ya fue validada o activada anteriormente.';
+					var esError = false;
+
+					// 2. Analizar la respuesta del servidor
+					if (response && response.responseText) {
+						try {
+							var reg = Ext.util.JSON.decode(Ext.util.Format.trim(response.responseText));
+							
+							// Si PXP marca un error o la transacción falló
+							if (!success || (reg.ROOT && reg.ROOT.error)) {
+								esError = true;
+								if (reg.ROOT && reg.ROOT.detalle && reg.ROOT.detalle.mensaje) {
+									mensajeLimpio = reg.ROOT.detalle.mensaje;
+								}
+							}
+						} catch (e) {
+							esError = true;
+							mensajeLimpio = 'Error al procesar la respuesta del servidor.';
+						}
+					} else {
+						esError = true;
+					}
+
+					// 3. Mostrar la alerta según el resultado
+					if (esError) {
+						Ext.Msg.show({
+							title: 'Atención',
+							msg: mensajeLimpio,
+							buttons: Ext.Msg.OK,
+							icon: Ext.Msg.WARNING
+						});
+					} else {
+						// Si todo fue exitoso, recargar la grilla
+						if (typeof this.reload === 'function') {
+							this.reload();
+						} else if (typeof this.onButtonAct === 'function') {
+							this.onButtonAct();
+						}
+					}
+				},
+				
+				timeout: this.timeout,
+				scope: this
+			});
+		} else {
+			Ext.Msg.alert('Atención', 'Por favor complete todos los campos requeridos antes de continuar.');
+		}
 	}
-)
+})
 </script>
 		
 		

@@ -7,12 +7,18 @@
 *@description Clase que recibe los parametros enviados por la vista para mandar a la capa de Modelo
 */
 
+#[\AllowDynamicProperties]
 class ACTClieDesc extends ACTbase{    
 			
 	function listarClieDesc(){
 		$this->objParam->defecto('ordenacion','id_clie_desc');
 
 		$this->objParam->defecto('dir_ordenacion','asc');
+		
+		if($this->objParam->getParametro('id_cliente')!=''){
+			$this->objParam->addFiltro("client.id_cliente = ".$this->objParam->getParametro('id_cliente'));	
+		}
+
 		if($this->objParam->getParametro('tipoReporte')=='excel_grid' || $this->objParam->getParametro('tipoReporte')=='pdf_grid'){
 			$this->objReporte = new Reporte($this->objParam,$this);
 			$this->res = $this->objReporte->generarReporteListado('MODClieDesc','listarClieDesc');

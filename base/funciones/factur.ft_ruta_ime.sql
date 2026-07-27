@@ -1,3 +1,5 @@
+-- DROP FUNCTION factur.ft_ruta_ime(int4, int4, varchar, varchar);
+
 CREATE OR REPLACE FUNCTION factur.ft_ruta_ime(p_administrador integer, p_id_usuario integer, p_tabla character varying, p_transaccion character varying)
  RETURNS character varying
  LANGUAGE plpgsql
@@ -25,7 +27,8 @@ DECLARE
 	v_resp		            varchar;
 	v_nombre_funcion        text;
 	v_mensaje_error         text;
-	v_id_ruta	integer;
+	v_id_ruta				integer;
+	v_count_ruta_activa		integer;
 			    
 BEGIN
 
@@ -74,7 +77,7 @@ BEGIN
 			v_parametros.id_municipio,
 			v_parametros.clientes,
 			v_parametros.fecha_lectura,
-			v_parametros.id_funcionario,
+			NULL,
 			v_parametros.fecha_anterior,
 			v_parametros.zona_ruta,
 			v_parametros.id_zona,
@@ -84,7 +87,7 @@ BEGIN
 			v_parametros.cod_ruta,
 			v_parametros.fecha_factura,
 			v_parametros.fecha_vence,
-			v_parametros.sw_proceso,
+			'NO',
 			v_parametros.sin_lectura,
 			'activo',
 			v_parametros.maximo_clientes,
@@ -177,6 +180,47 @@ BEGIN
 
 		end;
          
+	/*********************************    
+ 	#TRANSACCION:  'FACTUR_ruta_ACT'
+ 	#DESCRIPCION:	Modificacion de fechas y estado de activacion
+ 	#AUTOR:		Victor Antonio Zurita Borja	
+ 	#FECHA:		24-07-2026 23:26:00
+	***********************************/
+
+	elsif (p_transaccion = 'FACTUR_ruta_ACT') then
+
+	    begin
+	        -- Verificar si la ruta seleccionada ya fue procesada
+	        select count(t.sw_proceso) into v_count_ruta_activa
+	        from factur.truta t   
+	        where t.id_ruta = v_parametros.id_ruta  -- <-- Usar el parámetro dinámico
+	          and (t.sw_proceso = 'SI' or t.sw_proceso = 'CO');             -- <-- Validar si YA está en 'SI'
+	
+	        if (v_count_ruta_activa > 0) then
+	            -- Lanza la excepción que el 'failure' de JS capturará
+	            raise exception 'La ruta elegida ya fue validada o activada anteriormente.';
+	        else
+	            -- Sentencia de la modificacion
+	            update factur.truta set
+	                fecha_proxmed = v_parametros.fecha_proxmed,
+	                fecha_lectura = v_parametros.fecha_lectura,
+	                fecha_proxemi = v_parametros.fecha_proxemi,
+	                fecha_factura = v_parametros.fecha_factura,
+	                fecha_vence   = v_parametros.fecha_vence,
+	                sw_proceso    = 'SI',
+	                fecha_mod     = now(),
+	                id_usuario_mod = p_id_usuario
+	            where id_ruta = v_parametros.id_ruta;
+	               
+	            -- Definicion de la respuesta
+	            v_resp = pxp.f_agrega_clave(v_resp, 'mensaje', 'Rutas activas'); 
+	            v_resp = pxp.f_agrega_clave(v_resp, 'id_ruta', v_parametros.id_ruta::varchar);
+	               
+	            return v_resp;
+	        end if;
+            
+		end;
+
 	else
      
     	raise exception 'Transaccion inexistente: %',p_transaccion;
@@ -194,4 +238,4 @@ EXCEPTION
 				        
 END;
 $function$
-
+;

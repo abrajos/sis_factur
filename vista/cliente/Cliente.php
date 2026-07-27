@@ -1218,10 +1218,10 @@ Phx.vista.Cliente=Ext.extend(Phx.gridInterfaz,{
 			config:{
 				name: 'mes_deuda',
 				fieldLabel: 'Mes Deuda',
-				allowBlank: false,
+				allowBlank: true,
 				anchor: '80%',
 				gwidth: 100,
-				maxLength:-5
+				maxLength:20
 			},
 				type:'TextField',
 				filters:{pfiltro:'client.mes_deuda',type:'string'},
@@ -1430,7 +1430,7 @@ Phx.vista.Cliente=Ext.extend(Phx.gridInterfaz,{
 				maxLength:8
 			},
 				type:'TextField',
-				filters:{pfiltro:'client.dist_poste',type:'string'},
+				filters:{pfiltro:'client.dist_poste',type:'numeric'},
 				id_grupo:1,
 				grid:true,
 				form:true
@@ -1718,7 +1718,7 @@ Phx.vista.Cliente=Ext.extend(Phx.gridInterfaz,{
 		{name:'tipo_medicion', type: 'string'},
 		{name:'tipo_consumidor', type: 'string'},
 		{name:'id_poste', type: 'numeric'},
-		{name:'dist_poste', type: 'string'},
+		{name:'dist_poste', type: 'numeric'},
 		{name:'lug_expedido', type: 'string'},
 		{name:'id_regional', type: 'numeric'},
 		{name:'coord_x', type: 'numeric'},
@@ -1739,9 +1739,22 @@ Phx.vista.Cliente=Ext.extend(Phx.gridInterfaz,{
 		direction: 'ASC'
 	},
 	bdel:true,
-	bsave:true
-	}
-)
+	bsave:true,
+	tabsouth : [{
+			url : '../../../sis_factur/vista/clie_tasa/ClieTasa.php',
+			title : 'Clientes tasa',
+			//width:'50%',
+			height : '50%',
+			cls : 'ClieTasa'
+
+		}, {
+			url : '../../../sis_factur/vista/clie_desc/ClieDesc.php',
+			title : 'Clientes Descunto',
+			height : '50%',
+			cls : 'ClieDesc'
+		}
+	]
+})
 </script>
 		
 		

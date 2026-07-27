@@ -1,3 +1,5 @@
+-- DROP FUNCTION factur.ft_ruta_sel(int4, int4, varchar, varchar);
+
 CREATE OR REPLACE FUNCTION factur.ft_ruta_sel(p_administrador integer, p_id_usuario integer, p_tabla character varying, p_transaccion character varying)
  RETURNS character varying
  LANGUAGE plpgsql
@@ -106,7 +108,55 @@ BEGIN
 			return v_consulta;
 
 		end;
-					
+
+	/*********************************    
+ 	#TRANSACCION:  'FACTUR_rump_SEL'
+ 	#DESCRIPCION:	Conteo de registros
+ 	#AUTOR:		admin	
+ 	#FECHA:		15-11-2025 08:14:52
+	***********************************/
+
+	elsif(p_transaccion='FACTUR_rump_SEL')then
+
+		begin
+			--Sentencia de la consulta de conteo de registros
+			v_consulta:='select t.id_lugar, t.codigo, t.nombre, t.tipo   
+						from param.tlugar t  
+						where t.sw_municipio = ''si''
+						and t."estado_reg" = ''activo'' ';
+			
+			--Definicion de la respuesta		    
+			-- v_consulta:=v_consulta||v_parametros.filtro;
+
+			--Devuelve la respuesta
+			return v_consulta;
+
+		end;
+	
+	/*********************************    
+ 	#TRANSACCION:  'FACTUR_rump_CONT'
+ 	#DESCRIPCION:	Conteo de registros
+ 	#AUTOR:		admin	
+ 	#FECHA:		15-11-2025 08:14:52
+	***********************************/
+
+	elsif(p_transaccion='FACTUR_rump_CONT')then
+
+		begin
+			--Sentencia de la consulta de conteo de registros
+			v_consulta:='select COUNT(t.id_lugar)   
+						from param.tlugar t  
+						where t.sw_municipio = ''si''
+						and t."estado_reg" = ''activo'' ';
+			
+			--Definicion de la respuesta		    
+			-- v_consulta:=v_consulta||v_parametros.filtro;
+
+			--Devuelve la respuesta
+			return v_consulta;
+
+		end;
+		
 	else
 					     
 		raise exception 'Transaccion inexistente';
@@ -123,4 +173,4 @@ EXCEPTION
 			raise exception '%',v_resp;
 END;
 $function$
-
+;

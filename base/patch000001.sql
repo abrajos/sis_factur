@@ -2841,3 +2841,10 @@ ALTER TABLE ONLY factur.ttarifa
 
 /***********************************F-SCP-JMH-FACTUR-0-19/07/2026****************************************/
 
+
+/***********************************I-SCP-VAZB-FACTUR-0-25/07/2026****************************************/
+ALTER TABLE factur.tdescuento ADD sw_uso varchar NULL;
+COMMENT ON COLUMN factur.tdescuento.sw_uso IS 'Flagdeterminado para considerar uso de descuento en casos de excepcion';
+ALTER TABLE factur.tdescuento ADD uso_monto numeric NULL;
+COMMENT ON COLUMN factur.tdescuento.uso_monto IS 'Determina el monto o porcentaje a descontar de cada clientes relaconados a algun proceso (cobros multas u otros)';
+/***********************************F-SCP-VAZB-FACTUR-0-25/07/2026****************************************/

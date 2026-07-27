@@ -7,6 +7,7 @@
 *@description Clase que recibe los parametros enviados por la vista para mandar a la capa de Modelo
 */
 
+#[\AllowDynamicProperties]
 class ACTRuta extends ACTbase{    
 			
 	function listarRuta(){
@@ -35,8 +36,29 @@ class ACTRuta extends ACTbase{
 	}
 						
 	function eliminarRuta(){
-			$this->objFunc=$this->create('MODRuta');	
+		$this->objFunc=$this->create('MODRuta');	
 		$this->res=$this->objFunc->eliminarRuta($this->objParam);
+		$this->res->imprimirRespuesta($this->res->generarJson());
+	}
+
+	function listarMunicipio(){
+		$this->objParam->defecto('ordenacion','nombre');
+
+		$this->objParam->defecto('dir_ordenacion','asc');
+		if($this->objParam->getParametro('tipoReporte')=='excel_grid' || $this->objParam->getParametro('tipoReporte')=='pdf_grid'){
+			$this->objReporte = new Reporte($this->objParam,$this);
+			$this->res = $this->objReporte->generarReporteListado('MODRuta','listarMunicipio');
+		} else{
+			$this->objFunc=$this->create('MODRuta');
+			
+			$this->res=$this->objFunc->listarMunicipio($this->objParam);
+		}
+		$this->res->imprimirRespuesta($this->res->generarJson());
+	}
+
+	function activarLecturacion(){
+		$this->objFunc=$this->create('MODRuta');	
+		$this->res=$this->objFunc->activarLecturacion($this->objParam);
 		$this->res->imprimirRespuesta($this->res->generarJson());
 	}
 			

@@ -6,7 +6,7 @@
 *@date 27-08-2025 14:40:07
 *@description Archivo con la interfaz de usuario que permite la ejecucion de todas las funcionalidades del sistema
 */
-
+ 
 header("content-type: text/javascript; charset=UTF-8");
 ?>
 <script>

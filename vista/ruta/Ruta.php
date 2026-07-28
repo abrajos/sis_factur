@@ -555,6 +555,7 @@ Phx.vista.Ruta=Ext.extend(Phx.gridInterfaz,{
 	},
 	bdel:true,
 	bsave:true,
+	/*
 	activarRutas: function () {
 		// Obtención de datos de item seleccionado en tabla
 		var rec = this.sm.getSelected();
@@ -630,7 +631,106 @@ Phx.vista.Ruta=Ext.extend(Phx.gridInterfaz,{
 		form.loadRecord(rec);
 		form.clearInvalid(); // Remueve cualquier borde rojo que haya quedado activo
 	},
+	*/
+	activarRutas: function () {
+		var rec = this.sm.getSelected();
+		if (!rec) {
+			Ext.Msg.alert('Atención', 'Por favor seleccione una ruta de la lista primero.');
+			return;
+		}
+		
+		if (!this.winActivarRuta) {
+			var configFecha = {
+				xtype: 'datefield',
+				format: 'd/m/Y',
+				allowBlank: false,
+				anchor: '100%',
+				validateOnBlur: false,
+				validationEvent: false
+			};
 
+			this.formActivarRuta = new Ext.form.FormPanel({
+				border: false,
+				bodyStyle: 'padding:10px;',
+				labelWidth: 130,
+				autoScroll: true,
+				items: [
+					{
+						xtype: 'hidden',
+						name: 'id_ruta'
+					},
+					Ext.apply({ fieldLabel: 'Fecha Lectura', name: 'fecha_lectura', id: 'fecha_lectura_' + this.idContenedor }, configFecha),
+					Ext.apply({ fieldLabel: 'Fecha Vencimiento', name: 'fecha_vence' }, configFecha),
+					Ext.apply({ fieldLabel: 'Fecha Factura', name: 'fecha_factura', id: 'fecha_factura_' + this.idContenedor }, configFecha),
+					Ext.apply({ fieldLabel: 'Fecha Próx. Medición', name: 'fecha_proxmed', id: 'fecha_proxmed_' + this.idContenedor }, configFecha),
+					Ext.apply({ fieldLabel: 'Fecha Próx. Emisión', name: 'fecha_proxemi', id: 'fecha_proxemi_' + this.idContenedor }, configFecha)
+				]
+			});
+
+			// -----------------------------------------------------------------
+			// LOGICA AUTO-CALCULO (+1 MES) VIA EVENTOS ExtJS
+			// -----------------------------------------------------------------
+			var form = this.formActivarRuta.getForm();
+
+			// 1. Evento para fecha_lectura -> fecha_proxmed (+1 mes)
+			var fLectura = form.findField('fecha_lectura');
+			var fProxmed = form.findField('fecha_proxmed');
+
+			fLectura.on('select', function (combo, date) {
+				if (Ext.isDate(date)) {
+					// Utiliza la libreria Nativa de ExtJS para sumar 1 mes
+					var nuevaFecha = date.add(Date.MONTH, 1); 
+					fProxmed.setValue(nuevaFecha);
+				}
+			}, this);
+
+			// 2. Evento para fecha_factura -> fecha_proxemi (+1 mes)
+			var fFactura = form.findField('fecha_factura');
+			var fProxemi = form.findField('fecha_proxemi');
+
+			fFactura.on('select', function (combo, date) {
+				if (Ext.isDate(date)) {
+					var nuevaFecha = date.add(Date.MONTH, 1);
+					fProxemi.setValue(nuevaFecha);
+				}
+			}, this);
+			// -----------------------------------------------------------------
+
+			this.winActivarRuta = new Ext.Window({
+				title: 'Activar Lecturación de Ruta',
+				collapsible: false,
+				maximizable: false,
+				width: 450,
+				height: 400,
+				minWidth: 300,
+				minHeight: 300,
+				layout: 'fit',
+				plain: true,
+				bodyStyle: 'padding:5px;',
+				buttonAlign: 'center',
+				items: this.formActivarRuta,
+				modal: true,
+				closeAction: 'hide',
+				buttons: [{
+					text: 'Guardar / Activar',
+					handler: this.guardarActivarRuta,
+					scope: this
+				}, {
+					text: 'Cancelar',
+					handler: function () {
+						this.winActivarRuta.hide();
+					},
+					scope: this
+				}]
+			});
+		}
+
+		this.winActivarRuta.show();
+		var form = this.formActivarRuta.getForm();
+		form.reset();
+		form.loadRecord(rec);
+		form.clearInvalid();
+	},
 	guardarActivarRuta: function () {
 		var form = this.formActivarRuta.getForm();
 

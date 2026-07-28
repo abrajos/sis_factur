@@ -732,73 +732,104 @@ Phx.vista.Ruta=Ext.extend(Phx.gridInterfaz,{
 		form.clearInvalid();
 	},
 	guardarActivarRuta: function () {
-		var form = this.formActivarRuta.getForm();
+        var form = this.formActivarRuta.getForm();
 
-		if (form.isValid()) {
-			Phx.CP.loadingShow();
-			
-			Ext.Ajax.request({
-				url: '../../sis_factur/control/Ruta/activarLecturacion',
-				params: form.getValues(),
-				
-				// Usamos 'callback' en lugar de separarlo en success/failure.
-				// Esto captura la respuesta independientemente del estado HTTP o de PXP.
-				callback: function (options, success, response) {
-					Phx.CP.loadingHide();
+        if (form.isValid()) {
+            // -----------------------------------------------------------------
+            // VALIDACIÓN DE COHERENCIA DE FECHAS EN EL EVENTO GUARDAR
+            // -----------------------------------------------------------------
+            var values = form.getValues();
 
-					// 1. Ocultar SIEMPRE la ventana emergente primero
-					if (this.winActivarRuta) {
-						this.winActivarRuta.hide();
-					}
+            // ExtJS Parse Date según el formato 'd/m/Y' utilizado en los campos
+            var fLectura = Date.parseDate(values.fecha_lectura, 'd/m/Y');
+            var fVence = Date.parseDate(values.fecha_vence, 'd/m/Y');
+            var fFactura = Date.parseDate(values.fecha_factura, 'd/m/Y');
+            var fProxmed = Date.parseDate(values.fecha_proxmed, 'd/m/Y');
+            var fProxemi = Date.parseDate(values.fecha_proxemi, 'd/m/Y');
 
-					var mensajeLimpio = 'La ruta elegida ya fue validada o activada anteriormente.';
-					var esError = false;
+            // 1. La fecha de vencimiento debe ser posterior o igual a la fecha de emisión/factura
+            if (fVence < fFactura) {
+                Ext.Msg.alert('Atención', 'La **Fecha de Vencimiento** no puede ser anterior a la **Fecha de Factura**.');
+                return;
+            }
 
-					// 2. Analizar la respuesta del servidor
-					if (response && response.responseText) {
-						try {
-							var reg = Ext.util.JSON.decode(Ext.util.Format.trim(response.responseText));
-							
-							// Si PXP marca un error o la transacción falló
-							if (!success || (reg.ROOT && reg.ROOT.error)) {
-								esError = true;
-								if (reg.ROOT && reg.ROOT.detalle && reg.ROOT.detalle.mensaje) {
-									mensajeLimpio = reg.ROOT.detalle.mensaje;
-								}
-							}
-						} catch (e) {
-							esError = true;
-							mensajeLimpio = 'Error al procesar la respuesta del servidor.';
-						}
-					} else {
-						esError = true;
-					}
+            // 2. La próxima medición debe ser posterior a la lectura actual
+            if (fProxmed <= fLectura) {
+                Ext.Msg.alert('Atención', 'La **Fecha Próx. Medición** debe ser posterior a la **Fecha Lectura**.');
+                return;
+            }
 
-					// 3. Mostrar la alerta según el resultado
-					if (esError) {
-						Ext.Msg.show({
-							title: 'Atención',
-							msg: mensajeLimpio,
-							buttons: Ext.Msg.OK,
-							icon: Ext.Msg.WARNING
-						});
-					} else {
-						// Si todo fue exitoso, recargar la grilla
-						if (typeof this.reload === 'function') {
-							this.reload();
-						} else if (typeof this.onButtonAct === 'function') {
-							this.onButtonAct();
-						}
-					}
-				},
-				
-				timeout: this.timeout,
-				scope: this
-			});
-		} else {
-			Ext.Msg.alert('Atención', 'Por favor complete todos los campos requeridos antes de continuar.');
-		}
-	}
+            // 3. La próxima emisión debe ser posterior a la factura actual
+            if (fProxemi <= fFactura) {
+                Ext.Msg.alert('Atención', 'La **Fecha Próx. Emisión** debe ser posterior a la **Fecha Factura**.');
+                return;
+            }
+            // -----------------------------------------------------------------
+
+            Phx.CP.loadingShow();
+            
+            Ext.Ajax.request({
+                url: '../../sis_factur/control/Ruta/activarLecturacion',
+                params: form.getValues(),
+                
+                // Usamos 'callback' en lugar de separarlo en success/failure.
+                // Esto captura la respuesta independientemente del estado HTTP o de PXP.
+                callback: function (options, success, response) {
+                    Phx.CP.loadingHide();
+
+                    // 1. Ocultar SIEMPRE la ventana emergente primero
+                    if (this.winActivarRuta) {
+                        this.winActivarRuta.hide();
+                    }
+
+                    var mensajeLimpio = 'La ruta elegida ya fue validada o activada anteriormente.';
+                    var esError = false;
+
+                    // 2. Analizar la respuesta del servidor
+                    if (response && response.responseText) {
+                        try {
+                            var reg = Ext.util.JSON.decode(Ext.util.Format.trim(response.responseText));
+                            
+                            // Si PXP marca un error o la transacción falló
+                            if (!success || (reg.ROOT && reg.ROOT.error)) {
+                                esError = true;
+                                if (reg.ROOT && reg.ROOT.detalle && reg.ROOT.detalle.mensaje) {
+                                    mensajeLimpio = reg.ROOT.detalle.mensaje;
+                                }
+                            }
+                        } catch (e) {
+                            esError = true;
+                            mensajeLimpio = 'Error al procesar la respuesta del servidor.';
+                        }
+                    } else {
+                        esError = true;
+                    }
+
+                    // 3. Mostrar la alerta según el resultado
+                    if (esError) {
+                        Ext.Msg.show({
+                            title: 'Atención',
+                            msg: mensajeLimpio,
+                            buttons: Ext.Msg.OK,
+                            icon: Ext.Msg.WARNING
+                        });
+                    } else {
+                        // Si todo fue exitoso, recargar la grilla
+                        if (typeof this.reload === 'function') {
+                            this.reload();
+                        } else if (typeof this.onButtonAct === 'function') {
+                            this.onButtonAct();
+                        }
+                    }
+                },
+                
+                timeout: this.timeout,
+                scope: this
+            });
+        } else {
+            Ext.Msg.alert('Atención', 'Por favor complete todos los campos requeridos antes de continuar.');
+        }
+    }
 })
 </script>
 		

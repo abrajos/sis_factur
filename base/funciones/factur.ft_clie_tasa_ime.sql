@@ -1,3 +1,5 @@
+-- DROP FUNCTION factur.ft_clie_tasa_ime(int4, int4, varchar, varchar);
+
 CREATE OR REPLACE FUNCTION factur.ft_clie_tasa_ime(p_administrador integer, p_id_usuario integer, p_tabla character varying, p_transaccion character varying)
  RETURNS character varying
  LANGUAGE plpgsql
@@ -149,4 +151,4 @@ EXCEPTION
 				        
 END;
 $function$
-
+;

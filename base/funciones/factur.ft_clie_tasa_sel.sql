@@ -1,3 +1,5 @@
+-- DROP FUNCTION factur.ft_clie_tasa_sel(int4, int4, varchar, varchar);
+
 CREATE OR REPLACE FUNCTION factur.ft_clie_tasa_sel(p_administrador integer, p_id_usuario integer, p_tabla character varying, p_transaccion character varying)
  RETURNS character varying
  LANGUAGE plpgsql
@@ -52,8 +54,11 @@ BEGIN
 						cli_tas.fecha_mod,
 						cli_tas.id_usuario_mod,
 						usu1.cuenta as usr_reg,
-						usu2.cuenta as usr_mod	
+						usu2.cuenta as usr_mod,
+						tasa.desc_tasa 	
 						from factur.tclie_tasa cli_tas
+						inner join factur.tcliente client on client.id_cliente = cli_tas.id_cliente 
+						inner join factur.ttasa tasa on tasa.id_tasa = cli_tas.id_tasa   
 						inner join segu.tusuario usu1 on usu1.id_usuario = cli_tas.id_usuario_reg
 						left join segu.tusuario usu2 on usu2.id_usuario = cli_tas.id_usuario_mod
 				        where  ';
@@ -79,7 +84,9 @@ BEGIN
 		begin
 			--Sentencia de la consulta de conteo de registros
 			v_consulta:='select count(id_clie_tasa)
-					    from factur.tclie_tasa cli_tas
+					    from factur.tclie_tasa cli_tas 
+						inner join factur.tcliente client on client.id_cliente = cli_tas.id_cliente
+						inner join factur.ttasa tasa on tasa.id_tasa = cli_tas.id_tasa 
 					    inner join segu.tusuario usu1 on usu1.id_usuario = cli_tas.id_usuario_reg
 						left join segu.tusuario usu2 on usu2.id_usuario = cli_tas.id_usuario_mod
 					    where ';
@@ -108,4 +115,4 @@ EXCEPTION
 			raise exception '%',v_resp;
 END;
 $function$
-
+;

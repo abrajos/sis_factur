@@ -1752,6 +1752,11 @@ Phx.vista.Cliente=Ext.extend(Phx.gridInterfaz,{
 			title : 'Clientes Descunto',
 			height : '50%',
 			cls : 'ClieDesc'
+		}, {
+			url : '../../../sis_factur/vista/lectura/lectura.php',
+			title : 'Histórico Lectura',
+			height : '50%',
+			cls : 'ClieDesc'
 		}
 	]
 })

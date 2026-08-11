@@ -1,3 +1,5 @@
+-- DROP FUNCTION factur.ft_lectura_sel(int4, int4, varchar, varchar);
+
 CREATE OR REPLACE FUNCTION factur.ft_lectura_sel(p_administrador integer, p_id_usuario integer, p_tabla character varying, p_transaccion character varying)
  RETURNS character varying
  LANGUAGE plpgsql
@@ -7,13 +9,12 @@ AS $function$
  FUNCION: 		factur.ft_lectura_sel
  DESCRIPCION:   Funcion que devuelve conjuntos de registros de las consultas relacionadas con la tabla 'factur.tlectura'
  AUTOR: 		 (admin)
- FECHA:	        21-08-2025 02:52:40
+ FECHA:	        28-07-2026
  COMENTARIOS:	
 ***************************************************************************
  HISTORIAL DE MODIFICACIONES:
 #ISSUE				FECHA				AUTOR				DESCRIPCION
- #0				21-08-2025 02:52:40								Funcion que devuelve conjuntos de registros de las consultas relacionadas con la tabla 'factur.tlectura'	
- #
+ #0				28-07-2026								Funcion que devuelve conjuntos de registros de las consultas relacionadas con la tabla 'factur.tlectura'	
  ***************************************************************************/
 
 DECLARE
@@ -29,78 +30,85 @@ BEGIN
     v_parametros = pxp.f_get_record(p_tabla);
 
 	/*********************************    
- 	#TRANSACCION:  'FACTUR_LECTUR_SEL'
- 	#DESCRIPCION:	Consulta de datos
+ 	#TRANSACCION:  'FACTUR_LEC_SEL'
+ 	#DESCRIPCION:	Consulta de datos de tlectura
  	#AUTOR:		admin	
- 	#FECHA:		21-08-2025 02:52:40
+ 	#FECHA:		28-07-2026
 	***********************************/
 
-	if(p_transaccion='FACTUR_LECTUR_SEL')then
+	if(p_transaccion='FACTUR_LEC_SEL')then
      				
     	begin
     		--Sentencia de la consulta
 			v_consulta:='select
-						lectur.id_lectura,
-						lectur.id_categoria,
-						lectur.id_cliente,
-						lectur.potencia_val,
-						lectur.fecha_proxmed,
-						lectur.fecha_proxemi,
-						lectur.consumo_total,
-						lectur.nro_digitos,
-						lectur.lecant_kvar,
-						lectur.saldo_credito,
-						lectur.consumo_val,
-						lectur.tipo_lectura,
-						lectur.lectura_kwh,
-						lectur.lecant_kwh,
-						lectur.periodo_corte,
-						lectur.conexion_val,
-						lectur.cod_ubica,
-						lectur.nrodig_kwh,
-						lectur.consumo_cambio,
-						lectur.lectura_kvar,
-						lectur.importe_dev,
-						lectur.nro_cuenta,
-						lectur.reconex_val,
-						lectur.potencia_contratada,
-						lectur.restitucion,
-						lectur.fecha_vence,
-						lectur.credito_pagado,
-						lectur.saldo_imp_dev_ap,
-						lectur.factor_potencia,
-						lectur.lectura_anterior,
-						lectur.promedio_val,
-						lectur.cambio_kvar,
-						lectur.cantidad_periodo,
-						lectur.sw_debito_fiscal,
-						lectur.id_lectura_fk,
-						lectur.multi_kwh,
-						lectur.ultima_lectura,
-						lectur.fecha_anterior,
-						lectur.nrodig_kvar,
-						lectur.importe_dev_ap,
-						lectur.consumo_peri,
-						lectur.desc_restitucion,
-						lectur.multi_kw,
-						lectur.importe_total,
-						lectur.consumo_anterior,
-						lectur.gestion_lec,
-						lectur.sw_potencia_maxima,
-						lectur.saldo_imp_dev,
-						lectur.consumo_dev,
-						lectur.periodo_lec,
-						lectur.multi_kvar,
-						lectur.importe_interes,
-						lectur.lectura_kw,
-						lectur.lectura_actual,
-						lectur.fecha_actual,
+						lec.id_lectura,
+						lec.id_cliente,
+						lec.periodo_lec,
+						lec.gestion_lec,
+						lec.nro_cuenta,
+						lec.fecha_anterior,
+						lec.fecha_actual,
+						lec.lectura_anterior,
+						lec.lectura_actual,
+						lec.lecant_kwh,
+						lec.lecant_kvar,
+						lec.lectura_kwh,
+						lec.lectura_kvar,
+						lec.lectura_kw,
+						lec.consumo_cambio,
+						lec.consumo_peri,
+						lec.consumo_val,
+						lec.conexion_val,
+						lec.reconex_val,
+						lec.potencia_val,
+						lec.importe_dev,
+						lec.saldo_imp_dev,
+						lec.importe_total,
+						lec.fecha_vence,
+						lec.fecha_proxmed,
+						lec.fecha_proxemi,
+						lec.consumo_total,
+						lec.promedio_val,
+						lec.ultima_lectura,
+						lec.cantidad_periodo,
+						lec.saldo_credito,
+						lec.credito_pagado,
+						lec.tipo_lectura,
+						lec.periodo_corte,
+						lec.importe_interes,
+						lec.consumo_anterior,
+						lec.potencia_contratada,
+						lec.factor_potencia,
+						lec.nro_digitos,
+						lec.nrodig_kwh,
+						lec.nrodig_kvar,
+						lec.multi_kwh,
+						lec.multi_kvar,
+						lec.multi_kw,
+						lec.consumo_dev,
+						lec.id_categoria,
+						lec.cod_ubica,
+						lec.cambio_kvar,
+						lec.sw_potencia_maxima,
+						lec.id_lectura_fk,
+						lec.sw_debito_fiscal,
+						lec.restitucion,
+						lec.desc_restitucion,
+						lec.importe_dev_ap,
+						lec.saldo_imp_dev_ap,
+						lec.estado_reg,
+						lec.id_usuario_reg,
+						lec.fecha_reg,
+						lec.id_usuario_ai,
+						lec.usuario_ai,
+						lec.id_usuario_mod,
+						lec.fecha_mod,
 						usu1.cuenta as usr_reg,
 						usu2.cuenta as usr_mod	
-						from factur.tlectura lectur
-						inner join segu.tusuario usu1 on usu1.id_usuario = lectur.id_usuario_reg
-						left join segu.tusuario usu2 on usu2.id_usuario = lectur.id_usuario_mod
-				        where  ';
+						from factur.tlectura lec
+						inner join segu.tusuario usu1 on usu1.id_usuario = lec.id_usuario_reg
+						left join segu.tusuario usu2 on usu2.id_usuario = lec.id_usuario_mod
+				        where ';
 			
 			--Definicion de la respuesta
 			v_consulta:=v_consulta||v_parametros.filtro;
@@ -112,20 +120,20 @@ BEGIN
 		end;
 
 	/*********************************    
- 	#TRANSACCION:  'FACTUR_LECTUR_CONT'
- 	#DESCRIPCION:	Conteo de registros
+ 	#TRANSACCION:  'FACTUR_LEC_CONT'
+ 	#DESCRIPCION:	Conteo de registros de tlectura
  	#AUTOR:		admin	
- 	#FECHA:		21-08-2025 02:52:40
+ 	#FECHA:		28-07-2026
 	***********************************/
 
-	elsif(p_transaccion='FACTUR_LECTUR_CONT')then
+	elsif(p_transaccion='FACTUR_LEC_CONT')then
 
 		begin
 			--Sentencia de la consulta de conteo de registros
 			v_consulta:='select count(id_lectura)
-					    from factur.tlectura lectur
-					    inner join segu.tusuario usu1 on usu1.id_usuario = lectur.id_usuario_reg
-						left join segu.tusuario usu2 on usu2.id_usuario = lectur.id_usuario_mod
+					    from factur.tlectura lec
+					    inner join segu.tusuario usu1 on usu1.id_usuario = lec.id_usuario_reg
+						left join segu.tusuario usu2 on usu2.id_usuario = lec.id_usuario_mod
 					    where ';
 			
 			--Definicion de la respuesta		    
@@ -152,4 +160,4 @@ EXCEPTION
 			raise exception '%',v_resp;
 END;
 $function$
-
+;

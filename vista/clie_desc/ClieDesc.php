@@ -91,16 +91,6 @@ Phx.vista.ClieDesc=Ext.extend(Phx.gridInterfaz,{
 			form: true
 		},
 		{
-			//configuracion del componente
-			config:{
-					labelSeparator:'',
-					inputType:'hidden',
-					name: 'id_cliente'
-			},
-			type:'Field',
-			form:true 
-		},
-		{
 			config:{
 				name: 'usr_reg',
 				fieldLabel: 'Creado por',

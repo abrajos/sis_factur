@@ -18,7 +18,7 @@ Phx.vista.TarifaIndex=Ext.extend(Phx.gridInterfaz,{
 		Phx.vista.TarifaIndex.superclass.constructor.call(this,config);
 		this.init();
 		//this.load({params:{start:0, limit:this.tam_pag}})
-		this.iniciarEventos()
+		this.iniciarEventos();
 	},
 			
 	Atributos:[

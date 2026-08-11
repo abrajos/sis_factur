@@ -746,7 +746,11 @@ Phx.vista.Ruta=Ext.extend(Phx.gridInterfaz,{
             var fFactura = Date.parseDate(values.fecha_factura, 'd/m/Y');
             var fProxmed = Date.parseDate(values.fecha_proxmed, 'd/m/Y');
             var fProxemi = Date.parseDate(values.fecha_proxemi, 'd/m/Y');
-
+			vardump(fLectura);
+			var_dump(fProxmed);
+			var_dump(fFactura);
+			var_dump(fProxemi); 
+			exit();
             // 1. La fecha de vencimiento debe ser posterior o igual a la fecha de emisión/factura
             if (fVence < fFactura) {
                 Ext.Msg.alert('Atención', 'La **Fecha de Vencimiento** no puede ser anterior a la **Fecha de Factura**.');
@@ -829,7 +833,16 @@ Phx.vista.Ruta=Ext.extend(Phx.gridInterfaz,{
         } else {
             Ext.Msg.alert('Atención', 'Por favor complete todos los campos requeridos antes de continuar.');
         }
-    }
+    },
+	tabsouth : [{
+			url : '../../../sis_factur/vista/proce_lectura/ProceLectura.php',
+			title : 'Proce Lectura',
+			//width:'50%',
+			height : '50%',
+			cls : 'ProceLectura'
+
+		}
+	]
 })
 </script>
 		

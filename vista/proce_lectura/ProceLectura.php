@@ -155,7 +155,7 @@ Phx.vista.ProceLectura=Ext.extend(Phx.gridInterfaz,{
                 filters:{pfiltro:'prolec.nroserie_med',type:'string'},
                 id_grupo:1,
                 grid:true,
-                form:false
+                form:true
 		},
         {
             config:{
@@ -215,7 +215,7 @@ Phx.vista.ProceLectura=Ext.extend(Phx.gridInterfaz,{
                 filters:{pfiltro:'prolec.nro_digitos',type:'numeric'},
                 id_grupo:1,
                 grid:true,
-                form:false
+                form:true
 		},
         {
             config:{
@@ -231,7 +231,7 @@ Phx.vista.ProceLectura=Ext.extend(Phx.gridInterfaz,{
                 filters:{pfiltro:'prolec.fecha_anterior',type:'date'},
                 id_grupo:1,
                 grid:true,
-                form:false
+                form:true
 		},
         {
             config:{
@@ -247,7 +247,7 @@ Phx.vista.ProceLectura=Ext.extend(Phx.gridInterfaz,{
                 filters:{pfiltro:'prolec.fecha_actual',type:'date'},
                 id_grupo:1,
                 grid:true,
-                form:false
+                form:true
 		},
         {
             config:{
@@ -262,7 +262,7 @@ Phx.vista.ProceLectura=Ext.extend(Phx.gridInterfaz,{
                 filters:{pfiltro:'prolec.lectura_anterior',type:'numeric'},
                 id_grupo:1,
                 grid:true,
-                form:false
+                form:true
 		},
         {
             config:{
@@ -382,7 +382,7 @@ Phx.vista.ProceLectura=Ext.extend(Phx.gridInterfaz,{
                 filters:{pfiltro:'prolec.consumo_cambio',type:'numeric'},
                 id_grupo:1,
                 grid:true,
-                form:false
+                form:true
 		},
         {
             config:{
@@ -533,7 +533,7 @@ Phx.vista.ProceLectura=Ext.extend(Phx.gridInterfaz,{
                 filters:{pfiltro:'prolec.fecha_vence',type:'date'},
                 id_grupo:1,
                 grid:true,
-                form:false
+                form:true
 		},
         {
             config:{
@@ -549,7 +549,7 @@ Phx.vista.ProceLectura=Ext.extend(Phx.gridInterfaz,{
                 filters:{pfiltro:'prolec.fecha_proxmed',type:'date'},
                 id_grupo:1,
                 grid:true,
-                form:false
+                form:true
 		},
         {
             config:{

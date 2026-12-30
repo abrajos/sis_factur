@@ -38,7 +38,8 @@ Phx.vista.Cliente=Ext.extend(Phx.gridInterfaz,{
 				allowBlank: false,
 				anchor: '80%',
 				gwidth: 100,
-				maxLength:4
+				maxLength:10,
+				disabled: true
 			},
 				type:'NumberField',
 				filters:{pfiltro:'client.nro_cuenta',type:'numeric'},
@@ -53,7 +54,8 @@ Phx.vista.Cliente=Ext.extend(Phx.gridInterfaz,{
 				allowBlank: true,
 				anchor: '80%',
 				gwidth: 100,
-				maxLength:20
+				maxLength:20,
+				disabled: true
 			},
 				type:'TextField',
 				filters:{pfiltro:'client.nro_cuenta_ant',type:'string'},
@@ -280,7 +282,7 @@ Phx.vista.Cliente=Ext.extend(Phx.gridInterfaz,{
 					id: 'id_ruta',
 					root: 'datos',
 					sortInfo: {
-						field: 'desc_ruta',
+						field: 'cod_ruta',
 						direction: 'ASC'
 					},
 					totalProperty: 'total',
@@ -289,8 +291,8 @@ Phx.vista.Cliente=Ext.extend(Phx.gridInterfaz,{
 					baseParams: {par_filtro: 'ruta.desc_ruta#ruta.cod_ruta'}
 				}),
 				valueField: 'id_ruta',
-				displayField: 'desc_ruta',
-				gdisplayField: 'desc_ruta',
+				displayField: 'cod_ruta',
+				gdisplayField: 'cod_ruta',
 				hiddenName: 'id_ruta',
 				forceSelection: true,
 				typeAhead: false,
@@ -303,7 +305,7 @@ Phx.vista.Cliente=Ext.extend(Phx.gridInterfaz,{
 				gwidth: 150,
 				minChars: 2,
 				renderer : function(value, p, record) {
-					return String.format('{0}', record.data['desc_ruta']);
+					return String.format('{0}', record.data['cod_ruta']);
 				}
 			},
 			type: 'ComboBox',
@@ -1732,6 +1734,8 @@ Phx.vista.Cliente=Ext.extend(Phx.gridInterfaz,{
 		{name:'fecha_mod', type: 'date',dateFormat:'Y-m-d H:i:s.u'},
 		{name:'usr_reg', type: 'string'},
 		{name:'usr_mod', type: 'string'},
+		{name:'desc_categoria', type: 'string'},
+		{name:'cod_ruta', type: 'string'},
 		
 	],
 	sortInfo:{

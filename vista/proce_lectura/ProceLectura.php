@@ -1151,10 +1151,19 @@ Phx.vista.ProceLectura=Ext.extend(Phx.gridInterfaz,{
         }
 
 
-        
+
         // 3. Mostrar únicamente los campos requeridos
         this.mostrarComponente(this.getComponente('lectura_actual'));
         this.mostrarComponente(this.getComponente('tipo_lectura'));
+        this.mostrarComponente(this.getComponente('nroserie_med'));
+        this.mostrarComponente(this.getComponente('nro_digitos'));
+        this.mostrarComponente(this.getComponente('fecha_anterior'));
+        this.mostrarComponente(this.getComponente('fecha_actual'));
+        this.mostrarComponente(this.getComponente('lectura_anterior'));
+        this.mostrarComponente(this.getComponente('consumo_cambio'));
+        this.mostrarComponente(this.getComponente('fecha_vence'));
+        this.mostrarComponente(this.getComponente('fecha_proxmed'));
+      
     }
 
 })
